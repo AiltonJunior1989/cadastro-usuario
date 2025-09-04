@@ -1,6 +1,8 @@
 package com.ailton.cadastro_usuario.business;
 
 import com.ailton.cadastro_usuario.infrastructure.entitys.Usuario;
+import com.ailton.cadastro_usuario.infrastructure.exceptions.BadRequest;
+import com.ailton.cadastro_usuario.infrastructure.exceptions.UnprocessableEntity;
 import com.ailton.cadastro_usuario.infrastructure.repository.UsuarioRepository;
 import org.springframework.stereotype.Service;
 
@@ -22,6 +24,20 @@ public class UsuarioService {
     }
 
     public void salvarUsuario(Usuario usuario) {
+
+        if(usuario.getNome().isEmpty() || usuario.getEmail().isEmpty()) {
+            throw new UnprocessableEntity("Preencha todos os campos!!!");
+        }
+
+        if(usuario.getNome().length() < 8) {
+            throw new UnprocessableEntity("Seu nome tem que ter mais de 8 caracteres.");
+        }
+
+        // Verifica no banco de dados se já possui usuário com o mesmo email.
+        if (repository.existsByEmail(usuario.getEmail())) {
+            throw new BadRequest("Email já está cadastrado!");
+        }
+
         //saveAndFlush - salva e fecha a conexão com o banco de dados
         repository.saveAndFlush(usuario);
     }
